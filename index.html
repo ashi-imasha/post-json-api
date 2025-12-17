@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        .response.success {
+            background-color: #d4edda;
+            border: 2px solid #28a745;
+        }
+        .response.error {
+            background-color: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+        .response-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+        }
+        .response.success .response-header {
+            color: #155724;
+        }
+        .response.error .response-header {
+            color: #721c24;
+        }
+        .response-field {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: rgba(255,255,255,0.7);
+            border-radius: 4px;
+        }
+        .response-field label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        .response-field .value {
+            font-size: 16px;
+            color: #333;
+            font-weight: normal;
+        }
+        .icon {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+        .preview-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px dashed #6c757d;
+        }
+        .preview-section h2 {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        .preview-section pre {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 API Tester</h1>
+        <form id="apiForm">
+            <div class="form-group">
+                <label for="name">Enter Your Name:</label>
+                <input type="text" id="name" name="name" placeholder="e.g., Ashini" required>
+            </div>
+            <button type="submit">Send to API</button>
+        </form>
+        
+        <div class="preview-section">
+            <h2>📋 Expected API Response Format:</h2>
+            <pre>{
+  "status": "success",
+  "message": "Hello Ashini! Your data was received!",
+  "timestamp": "2025-12-17 19:02:30",
+  "your_name": "Ashini",
+  "greeting": "Welcome to my API, Ashini!"
+}</pre>
+        </div>
+        
+        <div id="response" class="response">
+            <div class="response-header">
+                <span id="statusIcon" class="icon"></span>
+                <span id="statusText"></span>
+            </div>
+            <div id="responseContent"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('apiForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const responseDiv = document.getElementById('response');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+            const responseContent = document.getElementById('responseContent');
+            
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: name })
+                });
+                
+                const data = await response.json();
+                
+                // Show response
+                responseDiv.style.display = 'block';
+                responseDiv.className = 'response ' + data.status;
+                
+                // Set icon and status
+                if (data.status === 'success') {
+                    statusIcon.textContent = '✅';
+                    statusText.textContent = 'Success!';
+                } else {
+                    statusIcon.textContent = '❌';
+                    statusText.textContent = 'Error!';
+                }
+                
+                // Build response fields
+                let html = '';
+                html += `<div class="response-field">
+                    <label>Message</label>
+                    <div class="value">${data.message}</div>
+                </div>`;
+                
+                if (data.your_name) {
+                    html += `<div class="response-field">
+                        <label>Your Name</label>
+                        <div class="value">${data.your_name}</div>
+                    </div>`;
+                }
+                
+                if (data.greeting) {
+                    html += `<div class="response-field">
+                        <label>Greeting</label>
+                        <div class="value">${data.greeting}</div>
+                    </div>`;
+                }
+                
+                if (data.timestamp) {
+                    html += `<div class="response-field">
+                        <label>Timestamp</label>
+                        <div class="value">${data.timestamp}</div>
+                    </div>`;
+                }
+                
+                if (data.example) {
+                    html += `<div class="response-field">
+                        <label>Example</label>
+                        <div class="value">${JSON.stringify(data.example)}</div>
+                    </div>`;
+                }
+                
+                responseContent.innerHTML = html;
+                
+            } catch (error) {
+                responseDiv.style.display = 'block';
+                responseDiv.className = 'response error';
+                statusIcon.textContent = '❌';
+                statusText.textContent = 'Error!';
+                responseContent.innerHTML = `<div class="response-field">
+                    <label>Error Message</label>
+                    <div class="value">${error.message}</div>
+                </div>`;
+            }
+        });
+    </script>
+</body>
+</html>

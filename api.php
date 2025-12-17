@@ -21,9 +21,9 @@ echo json_encode($response, JSON_PRETTY_PRINT);
 if ($data === null) {
 // No JSON or invalid
 sendResponse("error", "Invalid JSON data received");
-} elseif (isset($data[’name’])) {
+} elseif (isset($data['name'])) {
 // Got name greet!
-$name = $data[’name’];
+$name = $data['name'];
 sendResponse("success", "Hello $name! Your data was received!", [
 "your_name" => $name,
 "greeting" => "Welcome to my API, $name!"
